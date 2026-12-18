@@ -1,12 +1,12 @@
 # SeriesBridge 0.8 · Windows x64 tools
 
-**Experimental · Binary distribution · Windows testing pending**
+**In development · Public preview · Windows testing pending**
 
 SeriesBridge checks DirectX 12 hardware, inspects Windows executable metadata, and asks Windows to open two specific Xbox Developer Mode homebrew packages already registered on the PC.
 
-**Confirmed playable titles in this release: 0.** The launcher has two UWP profiles. Neither has passed a Windows gameplay test. Retail Xbox Series X|S game binaries are unsupported.
+**No games have been confirmed playable in this release.** The launcher has two UWP profiles. Neither has passed a Windows gameplay test. Retail Xbox Series X|S game binaries are unsupported.
 
-[Download the Windows ZIP](./SeriesBridge-0.8-Windows-x64-Public.zip?raw=true) · [SHA-256 checksum](./SHA256SUMS.txt) · [Release notes](./RELEASE.md)
+[Download the Windows ZIP](https://github.com/dakshraj3457-web/SeriesBridge/releases/download/v0.8.0/SeriesBridge-0.8-Windows-x64-Public.zip) · [SHA-256 checksum](./SHA256SUMS.txt) · [Release notes](./RELEASE.md)
 
 ## Quick start
 
@@ -25,6 +25,16 @@ No installer is required. Each game has its own requirements. The ZIP contains n
 | [SuperTuxKart](https://github.com/caorthann-celt/stk-uwp/releases/tag/v1.0.0.0) | 1.0.0.0 | Reviewed release information and source manifest | Unverified |
 
 The inspected Hurrican package specifies Windows build **26100** or later and Microsoft.VCLibs.140.00 version **14.0.33519.0** or later. SuperTuxKart's packaged requirements have not been verified. The profiles are specific to these UWP builds. Other editions and versions may appear as unregistered.
+
+## How the launcher works
+
+Windows registers each installed Universal Windows Platform (UWP) app under a package family and an application ID. SeriesBridge has two built-in profiles. Each records the family, full package name and app ID for one release.
+
+1. **Discovery.** The launcher asks Windows for the packages registered to the current account under each family.
+2. **Matching.** It compares the returned full names with the exact x64 package and version in the selected profile. This checks registration only. It does not verify the installed files or dependencies.
+3. **Activation.** When you choose a game, SeriesBridge checks the match again and sends the app ID to the Windows shell. Windows decides whether the app can start. The game runs in its own process.
+
+The DirectX diagnostic and file inspector operate independently. Neither modifies the game or translates its graphics. The private rendering experiments and their game assets are excluded from this public release.
 
 ## What each tool does
 
@@ -55,6 +65,16 @@ Run this command in the download folder and compare the result with [SHA256SUMS.
 ```powershell
 Get-FileHash .\SeriesBridge-0.8-Windows-x64-Public.zip -Algorithm SHA256
 ```
+
+## Troubleshooting
+
+| What you see | What to check |
+| --- | --- |
+| Package query unavailable | Windows could not return the package list. Run the tool from a regular Windows desktop session. |
+| No matching registration | Check the game edition, version, architecture and Windows user account against the table. |
+| Launch requested but no window | Try opening the app directly in Windows. Check its OS and runtime dependencies and record any error. |
+| Hardware probe fails | Save the failing stage and HRESULT. Check GPU feature level and driver support. |
+| The menu cannot find the probe | Extract all four files together and keep the executable names unchanged. |
 
 ## Development status
 
